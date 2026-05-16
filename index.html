@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Decks · Ali Farahnak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg-0:#04060f; --bg-1:#0a1126;
+  --ink:#eef2ff; --ink-dim:#9aa6cf; --ink-mute:#6a749e;
+  --ms-blue:#0078d4; --ms-cyan:#50e6ff; --ms-pink:#ff6b9d; --ms-indigo:#5c2d91;
+  --glass:rgba(255,255,255,.045); --bord:rgba(255,255,255,.10);
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+*{box-sizing:border-box;}
+html,body{margin:0; background:var(--bg-0); color:var(--ink); font-family:'Inter','Segoe UI',sans-serif; min-height:100%;}
+body::before,body::after{
+  content:""; position:fixed; inset:-20%; pointer-events:none; z-index:0;
+  filter:blur(120px); opacity:.55;
+}
+body::before{
+  background:
+    radial-gradient(40% 40% at 20% 30%, rgba(0,120,212,.55), transparent 60%),
+    radial-gradient(35% 35% at 80% 20%, rgba(80,230,255,.40), transparent 60%);
+  animation:floatA 28s ease-in-out infinite alternate;
+}
+body::after{
+  background:
+    radial-gradient(45% 45% at 75% 80%, rgba(92,45,145,.55), transparent 60%),
+    radial-gradient(30% 30% at 15% 80%, rgba(255,107,157,.30), transparent 60%);
+  animation:floatB 32s ease-in-out infinite alternate;
+}
+@keyframes floatA{0%{transform:translate3d(0,0,0) scale(1);}100%{transform:translate3d(4%,3%,0) scale(1.08);}}
+@keyframes floatB{0%{transform:translate3d(0,0,0) scale(1);}100%{transform:translate3d(-3%,-4%,0) scale(1.1);}}
+
+.wrap{position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:80px 32px 120px;}
+header{display:flex; align-items:center; justify-content:space-between; margin-bottom:64px;}
+.logo{display:flex; align-items:center; gap:10px; color:var(--ink); font-size:.78rem; letter-spacing:.18em; text-transform:uppercase;}
+.logo svg{width:18px; height:18px;}
+.right{color:var(--ink-mute); font-size:.75rem; letter-spacing:.18em; text-transform:uppercase;}
+
+h1{font-size:clamp(2.6rem, 6vw, 5rem); font-weight:900; letter-spacing:-.025em; line-height:1.05; margin:0 0 18px; max-width:18ch;}
+.grad{background:linear-gradient(120deg, #fff, var(--ms-cyan) 35%, var(--ms-blue) 70%, var(--ms-pink) 100%); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.sub{font-size:clamp(1.05rem,1.4vw,1.3rem); color:var(--ink-dim); max-width:60ch; line-height:1.55; margin:0 0 64px;}
+
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:22px;}
+.deck{
+  position:relative; padding:28px; border-radius:22px;
+  background:var(--glass); border:1px solid var(--bord);
+  backdrop-filter:blur(18px);
+  color:inherit; text-decoration:none; display:flex; flex-direction:column; gap:14px;
+  min-height:260px; overflow:hidden;
+  transition:transform .4s var(--ease), border-color .4s var(--ease), box-shadow .4s var(--ease);
+}
+.deck:hover{transform:translateY(-4px); border-color:rgba(80,230,255,.4); box-shadow:0 20px 60px rgba(0,120,212,.35);}
+.deck::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, var(--ms-blue), var(--ms-cyan), var(--ms-pink));
+  opacity:.7;
+}
+.deck .meta{display:flex; gap:8px; flex-wrap:wrap;}
+.chip{display:inline-flex; align-items:center; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid var(--bord); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-mute);}
+.chip.accent{color:var(--ms-cyan); border-color:rgba(80,230,255,.3); background:rgba(80,230,255,.08);}
+.deck h2{margin:0; font-size:1.4rem; font-weight:700; letter-spacing:-.015em; color:var(--ink); line-height:1.25;}
+.deck p{margin:0; color:var(--ink-dim); font-size:.92rem; line-height:1.55; flex:1;}
+.deck .cta{display:inline-flex; align-items:center; gap:8px; color:var(--ms-cyan); font-weight:600; font-size:.9rem;}
+.deck .cta svg{width:16px; height:16px; transition:transform .3s var(--ease);}
+.deck:hover .cta svg{transform:translateX(4px);}
+
+.empty{padding:36px; border-radius:18px; border:1px dashed var(--bord); color:var(--ink-mute); font-size:.9rem; text-align:center;}
+
+footer{margin-top:80px; padding-top:24px; border-top:1px solid var(--bord); display:flex; justify-content:space-between; color:var(--ink-mute); font-size:.75rem; letter-spacing:.12em; text-transform:uppercase;}
+footer a{color:var(--ink-dim); text-decoration:none;}
+footer a:hover{color:var(--ms-cyan);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1"  y="1"  width="10" height="10" fill="#F25022"/>
+        <rect x="13" y="1"  width="10" height="10" fill="#7FBA00"/>
+        <rect x="1"  y="13" width="10" height="10" fill="#00A4EF"/>
+        <rect x="13" y="13" width="10" height="10" fill="#FFB900"/>
+      </svg>
+      <span>Ali Farahnak · Architect, Microsoft</span>
+    </div>
+    <div class="right">Decks · v1</div>
+  </header>
+
+  <h1><span class="grad">Decks.</span> Thinking out loud,<br/>one keynote at a time.</h1>
+  <p class="sub">A collection of presentations on cloud, AI, and the architecture in between. Built as single-file HTML — open, present, share.</p>
+
+  <div class="grid">
+    <a class="deck" href="./ai-native-azure-2026/">
+      <div class="meta">
+        <span class="chip accent">Featured</span>
+        <span class="chip">May 2026</span>
+        <span class="chip">10 slides</span>
+      </div>
+      <h2>The AI-Native Era of Azure</h2>
+      <p>Architecture patterns, platform shifts, and what to build next on Azure. Foundry, Agent Service, MCP, and the five pillars of AI-native.</p>
+      <span class="cta">Open deck
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+  </div>
+
+  <footer>
+    <span>Made with Reveal.js + a lot of CSS</span>
+    <span><a href="https://github.com/alfarahn/decks">github.com/alfarahn/decks</a></span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The AI-Native Era of Azure · Ali Farahnak</title>
+
+<!-- Reveal.js core (no theme CSS) -->
+<link rel="stylesheet" href="https://unpkg.com/reveal.js/dist/reveal.css" />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+/* =====================================================================
+   THEME · Microsoft branded · dark premium
+   ===================================================================== */
+:root{
+  --bg-0:#04060f;
+  --bg-1:#0a1126;
+  --bg-2:#0e1a3a;
+  --ink:#eef2ff;
+  --ink-dim:#9aa6cf;
+  --ink-mute:#6a749e;
+
+  /* Microsoft-flavored palette */
+  --ms-blue:#0078d4;     /* Azure Blue */
+  --ms-cyan:#50e6ff;     /* Azure Cyan */
+  --ms-teal:#00b7c3;     /* Microsoft Teal */
+  --ms-indigo:#5c2d91;   /* Office purple */
+  --ms-yellow:#f2c811;   /* Brand yellow */
+  --ms-green:#7fba00;    /* Brand green */
+  --ms-red:#e74856;      /* Brand red */
+  --ms-pink:#ff6b9d;
+
+  --acc-1:var(--ms-blue);
+  --acc-2:var(--ms-cyan);
+  --acc-3:var(--ms-teal);
+  --acc-4:var(--ms-yellow);
+  --acc-5:var(--ms-pink);
+  --acc-6:var(--ms-green);
+
+  --good:#34f5c5;
+  --warn:#ffb86b;
+  --bad:#ff5d9e;
+
+  --glass:rgba(255,255,255,0.045);
+  --glass-2:rgba(255,255,255,0.075);
+  --bord:rgba(255,255,255,0.10);
+  --bord-strong:rgba(255,255,255,0.18);
+
+  --shadow-soft:0 10px 40px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.3);
+  --shadow-glow:0 10px 60px rgba(0,120,212,.35);
+
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+html,body{background:var(--bg-0); color:var(--ink); font-family:'Inter','Segoe UI',-apple-system,sans-serif;}
+.reveal{font-family:'Inter','Segoe UI',-apple-system,sans-serif; color:var(--ink);}
+.reveal .slides{text-align:left;}
+.reveal section{padding:3vh 5vw;}
+
+/* Atmospheric background */
+body::before, body::after{
+  content:""; position:fixed; inset:-20%; pointer-events:none; z-index:0;
+  filter:blur(120px); opacity:.55;
+}
+body::before{
+  background:
+    radial-gradient(40% 40% at 20% 30%, rgba(0,120,212,.55), transparent 60%),
+    radial-gradient(35% 35% at 80% 20%, rgba(80,230,255,.40), transparent 60%);
+  animation:floatA 28s ease-in-out infinite alternate;
+}
+body::after{
+  background:
+    radial-gradient(45% 45% at 75% 80%, rgba(92,45,145,.55), transparent 60%),
+    radial-gradient(30% 30% at 15% 80%, rgba(255,107,157,.30), transparent 60%);
+  animation:floatB 32s ease-in-out infinite alternate;
+}
+@keyframes floatA{
+  0%  {transform:translate3d(0,0,0) scale(1);}
+  100%{transform:translate3d(4%, 3%, 0) scale(1.08);}
+}
+@keyframes floatB{
+  0%  {transform:translate3d(0,0,0) scale(1);}
+  100%{transform:translate3d(-3%, -4%, 0) scale(1.1);}
+}
+
+/* Particle layer (filled by JS) */
+.particles{position:fixed; inset:0; pointer-events:none; z-index:1;}
+.p{
+  position:absolute; width:2px; height:2px; border-radius:50%;
+  background:rgba(255,255,255,.85); box-shadow:0 0 6px rgba(80,230,255,.7);
+  animation:twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%,100%{opacity:.15; transform:scale(.6);}
+  50%    {opacity:1;   transform:scale(1.2);}
+}
+
+/* Make sure reveal sits above bg */
+.reveal-viewport, .reveal{position:relative; z-index:2;}
+
+/* =====================================================================
+   GLOBAL TYPOGRAPHY
+   ===================================================================== */
+.reveal h1,.reveal h2,.reveal h3,.reveal h4{
+  color:var(--ink); font-weight:800; letter-spacing:-.02em; line-height:1.05;
+  text-transform:none; margin:0 0 .4em;
+}
+.reveal h1{font-size:clamp(2.6rem, 5.2vw, 5.4rem); font-weight:900;}
+.reveal h2{font-size:clamp(2.0rem, 3.6vw, 3.4rem); font-weight:800;}
+.reveal h3{font-size:clamp(1.2rem, 1.6vw, 1.6rem); font-weight:700;}
+.reveal p,.reveal li{color:var(--ink-dim); font-size:1.05rem; line-height:1.55;}
+.mono{font-family:'JetBrains Mono','Cascadia Code',monospace;}
+
+/* Gradient text helper */
+.grad{
+  background:linear-gradient(120deg, #fff 0%, var(--acc-2) 35%, var(--acc-1) 70%, var(--acc-5) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  background-size:200% 100%;
+  animation:gradShift 14s ease-in-out infinite alternate;
+}
+@keyframes gradShift{
+  0%{background-position:0% 50%;}
+  100%{background-position:100% 50%;}
+}
+
+/* =====================================================================
+   CHROME · top brand bar + footer
+   ===================================================================== */
+.brandbar{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 28px; pointer-events:none;
+  font-size:.78rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--ink-mute);
+}
+.brandbar .logo{display:flex; align-items:center; gap:10px; color:var(--ink);}
+.brandbar .logo .ms-glyph{width:18px; height:18px;}
+.brandbar .right{display:flex; align-items:center; gap:18px;}
+.live-dot{display:inline-flex; align-items:center; gap:8px; color:var(--ink-dim);}
+.live-dot::before{
+  content:""; width:8px; height:8px; border-radius:50%;
+  background:#34f5c5; box-shadow:0 0 0 0 rgba(52,245,197,.7);
+  animation:pulseDot 1.8s ease-out infinite;
+}
+@keyframes pulseDot{
+  0%  {box-shadow:0 0 0 0 rgba(52,245,197,.7);}
+  70% {box-shadow:0 0 0 12px rgba(52,245,197,0);}
+  100%{box-shadow:0 0 0 0 rgba(52,245,197,0);}
+}
+
+.footbar{
+  position:fixed; bottom:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 28px; pointer-events:none;
+  font-size:.72rem; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-mute);
+}
+
+/* =====================================================================
+   PRIMITIVES
+   ===================================================================== */
+.eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:8px 14px; border-radius:999px;
+  background:var(--glass); border:1px solid var(--bord);
+  color:var(--ink-dim);
+  font-size:.72rem; letter-spacing:.28em; text-transform:uppercase; font-weight:600;
+  backdrop-filter:blur(12px);
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--acc-2); box-shadow:0 0 12px var(--acc-2);}
+
+.chip{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 12px; border-radius:999px;
+  background:var(--glass); border:1px solid var(--bord);
+  color:var(--ink-dim); font-size:.78rem; font-weight:500;
+}
+.chip.good{color:var(--good); border-color:rgba(52,245,197,.35); background:rgba(52,245,197,.08);}
+.chip.warn{color:var(--warn); border-color:rgba(255,184,107,.35); background:rgba(255,184,107,.08);}
+.chip.bad {color:var(--bad);  border-color:rgba(255,93,158,.35);  background:rgba(255,93,158,.08);}
+
+.card{
+  background:var(--glass); border:1px solid var(--bord);
+  border-radius:22px; padding:24px;
+  backdrop-filter:blur(18px);
+  box-shadow:var(--shadow-soft);
+  transition:transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+}
+.card:hover{transform:translateY(-3px); border-color:var(--bord-strong); box-shadow:var(--shadow-soft), var(--shadow-glow);}
+.card.accent{
+  border-color:rgba(80,230,255,.25);
+  background:linear-gradient(180deg, rgba(0,120,212,.08), rgba(80,230,255,.02));
+}
+
+.cta{
+  display:inline-flex; align-items:center; gap:12px;
+  padding:14px 26px; border-radius:14px;
+  background:linear-gradient(135deg, var(--acc-1), var(--acc-2));
+  color:#001225; font-weight:700; font-size:1rem; letter-spacing:.02em;
+  border:none; cursor:pointer;
+  box-shadow:0 12px 40px rgba(0,120,212,.45);
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.cta:hover{transform:translateY(-2px); box-shadow:0 18px 50px rgba(80,230,255,.55);}
+
+/* Mini progress bar */
+.mbar{height:6px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; position:relative;}
+.mbar > i{
+  display:block; height:100%; width:0%;
+  background:linear-gradient(90deg, var(--acc-1), var(--acc-2));
+  border-radius:999px;
+  transition:width 1.4s var(--ease);
+}
+.fragment.visible .mbar > i{width:var(--w, 60%);}
+
+/* =====================================================================
+   FRAGMENT ANIMATION OVERRIDE
+   ===================================================================== */
+.reveal .fragment{opacity:0; transform:translateY(24px);
+  transition:opacity .7s var(--ease), transform .7s var(--ease);}
+.reveal .fragment.visible{opacity:1; transform:translateY(0);}
+
+/* =====================================================================
+   SLIDE 1 · HERO
+   ===================================================================== */
+.hero{position:relative; min-height:78vh; display:flex; flex-direction:column; justify-content:center; gap:28px;}
+.hero h1{max-width:18ch;}
+.hero .sub{color:var(--ink-dim); font-size:clamp(1.1rem,1.6vw,1.45rem); max-width:60ch; line-height:1.5;}
+.hero .credits{
+  display:flex; align-items:center; gap:18px; color:var(--ink-mute);
+  font-size:.85rem; letter-spacing:.04em;
+}
+.hero .credits .sep{width:4px; height:4px; border-radius:50%; background:var(--ink-mute);}
+.hero .credits b{color:var(--ink); font-weight:600;}
+
+.orb{
+  position:absolute; right:-6vw; top:6vh;
+  width:46vmin; height:46vmin; border-radius:50%;
+  background:
+    conic-gradient(from 220deg at 50% 50%,
+      rgba(0,120,212,.0) 0%,
+      rgba(0,120,212,.55) 18%,
+      rgba(80,230,255,.85) 34%,
+      rgba(92,45,145,.6) 55%,
+      rgba(255,107,157,.5) 72%,
+      rgba(0,120,212,.0) 100%);
+  filter:blur(2px);
+  animation:spinOrb 28s linear infinite;
+  opacity:.85;
+}
+.orb::after{
+  content:""; position:absolute; inset:14%; border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.12), transparent 60%);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.06);
+}
+@keyframes spinOrb{to{transform:rotate(360deg);}}
+
+.hero .ring{
+  position:absolute; right:-4vw; top:9vh; width:46vmin; height:46vmin;
+  border-radius:50%; border:1px dashed rgba(255,255,255,.12);
+  animation:spinOrb 60s linear infinite reverse;
+}
+.hero .ring.r2{inset:auto; right:-1vw; top:14vh; width:36vmin; height:36vmin; border-color:rgba(80,230,255,.20);}
+
+.hero .badge-row{display:flex; flex-wrap:wrap; gap:10px;}
+
+/* =====================================================================
+   GENERIC LAYOUT HELPERS
+   ===================================================================== */
+.grid{display:grid; gap:20px;}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.cols-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+.row{display:flex; gap:18px; align-items:flex-start;}
+.spacer{flex:1;}
+
+.sec-head{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:28px;}
+.sec-head h2{margin:0;}
+.sec-head .kicker{color:var(--ink-mute); font-size:.82rem; letter-spacing:.16em; text-transform:uppercase;}
+
+/* =====================================================================
+   SLIDE 2 · SHIFT (cloud-native vs ai-native)
+   ===================================================================== */
+.shift{display:grid; grid-template-columns:1fr 80px 1fr; gap:18px; align-items:stretch;}
+.shift .col{padding:24px;}
+.shift .col h3{margin-bottom:14px;}
+.shift .col .era{font-size:.7rem; letter-spacing:.24em; text-transform:uppercase; color:var(--ink-mute); margin-bottom:8px;}
+.shift .col ul{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px;}
+.shift .col li{
+  display:flex; align-items:center; gap:12px;
+  padding:10px 14px; border-radius:12px;
+  background:rgba(255,255,255,.03); border:1px solid var(--bord);
+  font-size:.95rem; color:var(--ink-dim);
+}
+.shift .col li .ic{width:18px; height:18px; flex:0 0 18px; color:var(--acc-2);}
+.shift .arrow{
+  display:flex; align-items:center; justify-content:center;
+}
+.shift .arrow svg{width:56px; height:56px; color:var(--acc-2); filter:drop-shadow(0 0 12px var(--acc-2));}
+
+/* =====================================================================
+   SLIDE 3 · KPI cards
+   ===================================================================== */
+.kpi{padding:22px;}
+.kpi .label{font-size:.7rem; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-mute);}
+.kpi .ic-wrap{
+  width:42px; height:42px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg, rgba(0,120,212,.25), rgba(80,230,255,.18));
+  border:1px solid rgba(80,230,255,.25);
+  color:var(--acc-2);
+}
+.kpi .top{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;}
+.kpi .num{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:clamp(2rem,3.2vw,2.8rem); color:var(--ink); letter-spacing:-.02em; line-height:1.1;}
+.kpi .sub{color:var(--ink-mute); font-size:.85rem; margin-top:6px;}
+.kpi .trend{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:.82rem; color:var(--good); font-weight:600;}
+.kpi .trend.bad{color:var(--bad);}
+.spark{margin-top:14px;}
+.spark svg{width:100%; height:42px; display:block;}
+.spark path.line{
+  fill:none; stroke:var(--acc-2); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:600; stroke-dashoffset:600;
+  transition:stroke-dashoffset 1.6s var(--ease);
+}
+.spark path.area{
+  fill:url(#sparkFill); opacity:0;
+  transition:opacity 1s var(--ease) .4s;
+}
+.fragment.visible .spark path.line{stroke-dashoffset:0;}
+.fragment.visible .spark path.area{opacity:.45;}
+
+/* =====================================================================
+   SLIDE 4 · ARCHITECTURE
+   ===================================================================== */
+.arch-wrap{position:relative; height:62vh;}
+.arch-wrap svg{width:100%; height:100%; overflow:visible;}
+.arch-node rect{
+  fill:rgba(255,255,255,.04); stroke:var(--bord);
+  rx:14; ry:14;
+}
+.arch-node.accent rect{
+  fill:rgba(0,120,212,.14); stroke:rgba(80,230,255,.4);
+}
+.arch-node text{fill:var(--ink); font-family:'Inter',sans-serif; font-weight:600;}
+.arch-node .lbl{fill:var(--ink-mute); font-size:10px; font-weight:500; letter-spacing:.14em; text-transform:uppercase;}
+.arch-line{
+  fill:none; stroke:var(--acc-2); stroke-width:1.6; opacity:.65;
+  stroke-dasharray:1200; stroke-dashoffset:1200;
+  transition:stroke-dashoffset 1.4s var(--ease);
+}
+.fragment.visible .arch-line{stroke-dashoffset:0;}
+.flow-dot{
+  fill:var(--acc-2); filter:drop-shadow(0 0 6px var(--acc-2));
+  opacity:0;
+}
+.fragment.visible .flow-dot{
+  opacity:1;
+  animation:flow 3.5s linear infinite;
+}
+@keyframes flow{from{offset-distance:0%;} to{offset-distance:100%;}}
+
+/* =====================================================================
+   SLIDE 5 · CHART
+   ===================================================================== */
+.chart-wrap{position:relative; height:54vh; padding:20px;}
+.chart-wrap canvas{width:100% !important; height:100% !important;}
+.legend{display:flex; flex-direction:column; gap:14px;}
+.legend .item{display:flex; gap:12px; align-items:flex-start;}
+.legend .swatch{width:14px; height:14px; border-radius:4px; flex:0 0 14px; margin-top:5px;}
+.legend .item h4{margin:0 0 4px; font-size:1rem; color:var(--ink);}
+.legend .item p{margin:0; font-size:.85rem; color:var(--ink-mute); line-height:1.45;}
+
+/* =====================================================================
+   SLIDE 6 · PILLARS
+   ===================================================================== */
+.pillar{padding:22px; display:flex; flex-direction:column; gap:12px; min-height:100%;}
+.pillar .ic{
+  width:48px; height:48px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff;
+}
+.pillar.p1 .ic{background:linear-gradient(135deg, var(--ms-blue), #003e7a);}
+.pillar.p2 .ic{background:linear-gradient(135deg, var(--ms-cyan), var(--ms-teal));}
+.pillar.p3 .ic{background:linear-gradient(135deg, var(--ms-indigo), #2b1153);}
+.pillar.p4 .ic{background:linear-gradient(135deg, var(--ms-yellow), #c79e00); color:#1a1100;}
+.pillar.p5 .ic{background:linear-gradient(135deg, var(--ms-pink), #b8447a);}
+.pillar h3{margin:0;}
+.pillar p{margin:0; color:var(--ink-dim); font-size:.92rem;}
+.pillar .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto;}
+.pillar .tags span{
+  font-size:.7rem; padding:4px 8px; border-radius:6px;
+  background:rgba(255,255,255,.05); border:1px solid var(--bord);
+  color:var(--ink-mute); font-family:'JetBrains Mono',monospace;
+}
+
+/* =====================================================================
+   SLIDE 7 · PATTERNS
+   ===================================================================== */
+.pattern{padding:22px; display:flex; flex-direction:column; gap:14px;}
+.pattern .head{display:flex; align-items:center; gap:12px;}
+.pattern .badge{
+  width:36px; height:36px; border-radius:10px;
+  background:linear-gradient(135deg, var(--acc-1), var(--acc-2));
+  display:flex; align-items:center; justify-content:center;
+  color:#001225; font-weight:800; font-family:'JetBrains Mono',monospace;
+}
+.pattern .diag{
+  height:120px; position:relative;
+  background:rgba(255,255,255,.02); border:1px dashed var(--bord);
+  border-radius:14px; padding:10px;
+}
+.pattern .diag svg{width:100%; height:100%; overflow:visible;}
+.pattern .diag rect{fill:rgba(80,230,255,.10); stroke:rgba(80,230,255,.4); rx:8; ry:8;}
+.pattern .diag text{fill:var(--ink); font-size:11px; font-family:'JetBrains Mono',monospace;}
+.pattern .diag .ln{fill:none; stroke:var(--acc-2); stroke-width:1.4; opacity:.7;
+  stroke-dasharray:300; stroke-dashoffset:300;
+  transition:stroke-dashoffset 1.4s var(--ease);
+}
+.fragment.visible .pattern .diag .ln{stroke-dashoffset:0;}
+.pattern .desc{color:var(--ink-dim); font-size:.9rem; line-height:1.5;}
+
+/* =====================================================================
+   SLIDE 8 · TIMELINE
+   ===================================================================== */
+.timeline{
+  position:relative; padding:40px 10px 0; display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px;
+}
+.timeline::before{
+  content:""; position:absolute; top:64px; left:5%; right:5%; height:2px;
+  background:linear-gradient(90deg, var(--acc-1), var(--acc-2), var(--ms-pink));
+  opacity:.55;
+}
+.tstep{position:relative; padding-top:62px;}
+.tstep .node{
+  position:absolute; top:48px; left:50%; transform:translate(-50%,0);
+  width:32px; height:32px; border-radius:50%;
+  background:var(--bg-1); border:2px solid var(--acc-2);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--acc-2); font-weight:700; font-family:'JetBrains Mono',monospace; font-size:.85rem;
+  box-shadow:0 0 0 6px rgba(80,230,255,.10), 0 0 22px rgba(80,230,255,.4);
+}
+.tstep .card{padding:18px;}
+.tstep h3{margin:0 0 6px; font-size:1.05rem;}
+.tstep .when{font-size:.7rem; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-mute); margin-bottom:8px;}
+.tstep p{margin:0; font-size:.85rem; color:var(--ink-dim);}
+
+/* =====================================================================
+   SLIDE 9 · PITFALLS TABLE
+   ===================================================================== */
+.tbl{width:100%; border-collapse:separate; border-spacing:0 8px;}
+.tbl th{
+  text-align:left; font-size:.7rem; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ink-mute); font-weight:600; padding:8px 16px;
+}
+.tbl td{
+  padding:14px 16px; background:var(--glass); border-top:1px solid var(--bord); border-bottom:1px solid var(--bord);
+  color:var(--ink-dim); vertical-align:middle;
+}
+.tbl td:first-child{border-left:1px solid var(--bord); border-top-left-radius:12px; border-bottom-left-radius:12px;}
+.tbl td:last-child{border-right:1px solid var(--bord); border-top-right-radius:12px; border-bottom-right-radius:12px;}
+.tbl td strong{color:var(--ink); display:block; font-weight:600; margin-bottom:2px;}
+.tbl td small{color:var(--ink-mute); font-size:.8rem;}
+.tbl .freq{width:160px;}
+.tbl .freq .mbar{width:100%;}
+
+/* =====================================================================
+   SLIDE 10 · CLOSING
+   ===================================================================== */
+.closing{
+  min-height:78vh; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; text-align:center; gap:30px;
+  position:relative;
+}
+.closing h1{font-size:clamp(3rem,7vw,7rem); max-width:18ch;}
+.closing .tag{font-size:clamp(1.1rem,1.8vw,1.5rem); color:var(--ink-dim); max-width:50ch;}
+.closing .halo{
+  position:absolute; width:60vmin; height:60vmin; border-radius:50%;
+  background:radial-gradient(circle, rgba(0,120,212,.35) 0%, rgba(80,230,255,.08) 40%, transparent 70%);
+  filter:blur(40px); animation:floatA 16s ease-in-out infinite alternate;
+  z-index:-1;
+}
+
+/* Reveal control / progress colors */
+.reveal .controls{color:rgba(255,255,255,.6);}
+.reveal .progress{color:var(--acc-2); height:3px;}
+.reveal .progress span{background:linear-gradient(90deg, var(--acc-1), var(--acc-2), var(--ms-pink));}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     PERSISTENT CHROME
+     ===================================================================== -->
+<div class="brandbar">
+  <div class="logo">
+    <svg class="ms-glyph" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1"  y="1"  width="10" height="10" fill="#F25022"/>
+      <rect x="13" y="1"  width="10" height="10" fill="#7FBA00"/>
+      <rect x="1"  y="13" width="10" height="10" fill="#00A4EF"/>
+      <rect x="13" y="13" width="10" height="10" fill="#FFB900"/>
+    </svg>
+    <span>Microsoft · Architect Office</span>
+  </div>
+  <div class="right">
+    <span class="live-dot">Build 2026 · Preview</span>
+  </div>
+</div>
+
+<div class="footbar">
+  <span>The AI-Native Era of Azure</span>
+  <span>Ali Farahnak · v1.0 · May 2026</span>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<!-- SVG defs reused across slides -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#50e6ff" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#50e6ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#0078d4"/>
+      <stop offset="100%" stop-color="#50e6ff"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- =====================================================================
+     REVEAL DECK
+     ===================================================================== -->
+<div class="reveal">
+  <div class="slides">
+
+  <!-- ================= SLIDE 1 · HERO ================= -->
+  <section data-background-color="#04060f">
+    <div class="hero">
+      <div class="ring"></div>
+      <div class="ring r2"></div>
+      <div class="orb"></div>
+
+      <div class="eyebrow fragment"><span class="dot"></span>Microsoft Build 2026 · Architect Keynote</div>
+
+      <h1 class="fragment"><span class="grad">The AI-Native Era</span><br/>of Azure.</h1>
+
+      <p class="sub fragment">Cloud-native gave us elastic infrastructure. AI-native gives us elastic intelligence. Here's the platform, the patterns, and the playbook for the next decade of building on Azure.</p>
+
+      <div class="badge-row fragment">
+        <span class="chip">🧠 Foundry · 1,800+ models</span>
+        <span class="chip">🤖 Agent Service · GA</span>
+        <span class="chip">🔌 MCP-first tools</span>
+        <span class="chip good">Live data · May 2026</span>
+      </div>
+
+      <div class="credits fragment">
+        <b>Ali Farahnak</b><span class="sep"></span>Architect, Microsoft<span class="sep"></span>aka.ms/ai-native
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 2 · THE SHIFT ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">The shift</div>
+        <h2 class="fragment">From <span class="grad">cloud-native</span> to <span class="grad">AI-native</span>.</h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>02 / 10</div>
+    </div>
+
+    <div class="shift">
+      <div class="card col fragment">
+        <div class="era">2015 — 2024</div>
+        <h3>Cloud-Native</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg> Containers &amp; microservices</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Stateless request/response</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> CI/CD + DevOps</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Scale on RPS / CPU</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg> Cost: VM-hours, GB-months</li>
+        </ul>
+      </div>
+
+      <div class="arrow fragment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </div>
+
+      <div class="card col accent fragment">
+        <div class="era" style="color:var(--acc-2)">2025 — 2030</div>
+        <h3>AI-Native</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg> Agents &amp; orchestrators</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><circle cx="8" cy="7" r="1"/><circle cx="8" cy="17" r="1"/></svg> Stateful sessions &amp; memory</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg> Eval-driven delivery</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Scale on tokens / tools</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12l3 3 7-7"/></svg> Cost: tokens, tool calls, GPU-sec</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 3 · KPIs ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">The market in motion</div>
+        <h2 class="fragment">By the <span class="grad">numbers</span>, 2026.</h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>03 / 10</div>
+    </div>
+
+    <div class="grid cols-4">
+      <!-- KPI 1 -->
+      <div class="card kpi fragment">
+        <div class="top">
+          <div class="label">Global AI spend</div>
+          <div class="ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+        </div>
+        <div class="num">$632B</div>
+        <div class="sub">Worldwide, infra + apps</div>
+        <div class="spark">
+          <svg viewBox="0 0 200 42" preserveAspectRatio="none">
+            <path class="area" d="M0,32 L20,28 L45,30 L70,22 L100,18 L130,16 L160,10 L200,4 L200,42 L0,42 Z"/>
+            <path class="line" d="M0,32 L20,28 L45,30 L70,22 L100,18 L130,16 L160,10 L200,4"/>
+          </svg>
+        </div>
+        <div class="trend">▲ +47% YoY</div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="card kpi fragment">
+        <div class="top">
+          <div class="label">Foundry catalog</div>
+          <div class="ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg></div>
+        </div>
+        <div class="num">1,800+</div>
+        <div class="sub">Frontier + open + fine-tuned</div>
+        <div class="spark">
+          <svg viewBox="0 0 200 42" preserveAspectRatio="none">
+            <path class="area" d="M0,38 L30,34 L60,28 L90,24 L120,18 L150,12 L180,8 L200,6 L200,42 L0,42 Z"/>
+            <path class="line" d="M0,38 L30,34 L60,28 L90,24 L120,18 L150,12 L180,8 L200,6"/>
+          </svg>
+        </div>
+        <div class="trend">▲ +312 in 12mo</div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="card kpi fragment">
+        <div class="top">
+          <div class="label">Agent task latency</div>
+          <div class="ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        </div>
+        <div class="num">1.4s</div>
+        <div class="sub">Median, multi-tool plans</div>
+        <div class="spark">
+          <svg viewBox="0 0 200 42" preserveAspectRatio="none">
+            <path class="area" d="M0,8 L30,12 L60,16 L90,18 L120,22 L150,26 L180,30 L200,34 L200,42 L0,42 Z"/>
+            <path class="line" d="M0,8 L30,12 L60,16 L90,18 L120,22 L150,26 L180,30 L200,34"/>
+          </svg>
+        </div>
+        <div class="trend">▲ 4× faster vs 2024</div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="card kpi fragment">
+        <div class="top">
+          <div class="label">Fortune 500 in prod</div>
+          <div class="ic-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div>
+        </div>
+        <div class="num">73%</div>
+        <div class="sub">≥1 agent in production</div>
+        <div class="spark">
+          <svg viewBox="0 0 200 42" preserveAspectRatio="none">
+            <path class="area" d="M0,36 L25,32 L50,28 L75,22 L100,18 L130,14 L160,10 L200,8 L200,42 L0,42 Z"/>
+            <path class="line" d="M0,36 L25,32 L50,28 L75,22 L100,18 L130,14 L160,10 L200,8"/>
+          </svg>
+        </div>
+        <div class="trend">▲ from 18% (2024)</div>
+      </div>
+    </div>
+
+    <p class="fragment" style="margin-top:22px; font-size:.85rem; color:var(--ink-mute);">Sources: IDC AI Spend Tracker 2026 · Microsoft Foundry telemetry · Azure Customer Insights · Build 2026 keynote data.</p>
+  </section>
+
+  <!-- ================= SLIDE 4 · ARCHITECTURE ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">Reference architecture</div>
+        <h2 class="fragment">The <span class="grad">AI-native</span> Azure stack.</h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>04 / 10</div>
+    </div>
+
+    <div class="card arch-wrap">
+      <svg viewBox="0 0 1200 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- USER -->
+        <g class="arch-node fragment">
+          <rect x="20" y="220" width="140" height="80"/>
+          <text x="90" y="252" text-anchor="middle" font-size="16">Channels</text>
+          <text x="90" y="276" text-anchor="middle" class="lbl">WEB · MOBILE · TEAMS</text>
+        </g>
+
+        <!-- FRONT DOOR -->
+        <g class="arch-node fragment">
+          <rect x="220" y="220" width="160" height="80"/>
+          <text x="300" y="252" text-anchor="middle" font-size="16">Front Door</text>
+          <text x="300" y="276" text-anchor="middle" class="lbl">WAF · CDN · AUTH</text>
+        </g>
+
+        <!-- AI GATEWAY -->
+        <g class="arch-node accent fragment">
+          <rect x="440" y="220" width="180" height="80"/>
+          <text x="530" y="252" text-anchor="middle" font-size="16">APIM AI Gateway</text>
+          <text x="530" y="276" text-anchor="middle" class="lbl">SEMANTIC CACHE · QUOTAS</text>
+        </g>
+
+        <!-- AGENTS -->
+        <g class="arch-node accent fragment">
+          <rect x="700" y="100" width="200" height="80"/>
+          <text x="800" y="132" text-anchor="middle" font-size="16">Agent Service</text>
+          <text x="800" y="156" text-anchor="middle" class="lbl">PLANNER · ROUTER</text>
+        </g>
+
+        <!-- MODELS -->
+        <g class="arch-node accent fragment">
+          <rect x="700" y="220" width="200" height="80"/>
+          <text x="800" y="252" text-anchor="middle" font-size="16">Foundry Models</text>
+          <text x="800" y="276" text-anchor="middle" class="lbl">GPT · LLAMA · PHI · MAI</text>
+        </g>
+
+        <!-- TOOLS -->
+        <g class="arch-node fragment">
+          <rect x="700" y="340" width="200" height="80"/>
+          <text x="800" y="372" text-anchor="middle" font-size="16">MCP Tools</text>
+          <text x="800" y="396" text-anchor="middle" class="lbl">FUNCTIONS · AKS · APIS</text>
+        </g>
+
+        <!-- DATA -->
+        <g class="arch-node fragment">
+          <rect x="980" y="100" width="200" height="80"/>
+          <text x="1080" y="132" text-anchor="middle" font-size="16">AI Search + Cosmos</text>
+          <text x="1080" y="156" text-anchor="middle" class="lbl">VECTORS · GRAPH · MEMORY</text>
+        </g>
+
+        <!-- GOVERNANCE -->
+        <g class="arch-node fragment">
+          <rect x="980" y="220" width="200" height="80"/>
+          <text x="1080" y="252" text-anchor="middle" font-size="16">Content Safety</text>
+          <text x="1080" y="276" text-anchor="middle" class="lbl">EVAL · POLICY · PI</text>
+        </g>
+
+        <!-- OBSERVABILITY -->
+        <g class="arch-node fragment">
+          <rect x="980" y="340" width="200" height="80"/>
+          <text x="1080" y="372" text-anchor="middle" font-size="16">App Insights</text>
+          <text x="1080" y="396" text-anchor="middle" class="lbl">TRACES · TOKENS · COST</text>
+        </g>
+
+        <!-- Connection lines -->
+        <path class="arch-line fragment" id="p1" d="M160 260 L220 260"/>
+        <path class="arch-line fragment" id="p2" d="M380 260 L440 260"/>
+        <path class="arch-line fragment" id="p3" d="M620 260 C 660 260, 660 140, 700 140"/>
+        <path class="arch-line fragment" id="p4" d="M620 260 L700 260"/>
+        <path class="arch-line fragment" id="p5" d="M620 260 C 660 260, 660 380, 700 380"/>
+        <path class="arch-line fragment" d="M900 140 L980 140"/>
+        <path class="arch-line fragment" d="M900 260 L980 260"/>
+        <path class="arch-line fragment" d="M900 380 L980 380"/>
+        <path class="arch-line fragment" d="M800 180 L800 220"/>
+        <path class="arch-line fragment" d="M800 300 L800 340"/>
+
+        <!-- Flow particles -->
+        <circle class="flow-dot fragment" r="4" style="offset-path:path('M160 260 L220 260 L380 260 L440 260 L620 260 L700 260'); animation-duration:4s;"/>
+        <circle class="flow-dot fragment" r="4" style="offset-path:path('M620 260 C 660 260, 660 140, 700 140 L900 140 L980 140'); animation-duration:5s; animation-delay:.6s;"/>
+        <circle class="flow-dot fragment" r="4" style="offset-path:path('M620 260 C 660 260, 660 380, 700 380 L900 380 L980 380'); animation-duration:5.5s; animation-delay:1.2s;"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 5 · CHART ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">The economics</div>
+        <h2 class="fragment">Tokens up. <span class="grad">Cost per million</span> down.</h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>05 / 10</div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1.6fr 1fr;">
+      <div class="card chart-wrap fragment">
+        <canvas id="econChart"></canvas>
+      </div>
+
+      <div class="card" style="padding:22px;">
+        <h3 style="margin-bottom:18px;">What this means</h3>
+        <div class="legend">
+          <div class="item fragment">
+            <span class="swatch" style="background:#50e6ff;"></span>
+            <div>
+              <h4>Inference tokens · 9.4× growth</h4>
+              <p>Aggregate Azure inference volume grew from 14T to 132T tokens/month between '24 and '26.</p>
+            </div>
+          </div>
+          <div class="item fragment">
+            <span class="swatch" style="background:#5c2d91;"></span>
+            <div>
+              <h4>Cost per 1M tokens · -86%</h4>
+              <p>Frontier model pricing fell faster than Moore's law. Distilled small models dropped another 12×.</p>
+            </div>
+          </div>
+          <div class="item fragment">
+            <span class="swatch" style="background:#ff6b9d;"></span>
+            <div>
+              <h4>Tool calls per session · +6.1×</h4>
+              <p>Agents now spend 70% of compute orchestrating tools, not generating text.</p>
+            </div>
+          </div>
+          <div class="item fragment">
+            <span class="swatch" style="background:#7fba00;"></span>
+            <div>
+              <h4>Take-away</h4>
+              <p>The bottleneck is no longer compute or cost. It's <b>architecture, evals, and trust</b>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 6 · PILLARS ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">The platform</div>
+        <h2 class="fragment">Five pillars of <span class="grad">AI-native</span>.</h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>06 / 10</div>
+    </div>
+
+    <div class="grid cols-5">
+      <div class="card pillar p1 fragment">
+        <div class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+        </div>
+        <h3>Models</h3>
+        <p>Frontier, small, distilled, fine-tuned. One catalog, one billing surface, one trust boundary.</p>
+        <div class="tags"><span>foundry</span><span>byom</span><span>distill</span></div>
+      </div>
+
+      <div class="card pillar p2 fragment">
+        <div class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+        </div>
+        <h3>Agents</h3>
+        <p>First-class runtime with planners, memory, tools, and policy. Built on Agent Service + Semantic Kernel.</p>
+        <div class="tags"><span>agent svc</span><span>sk</span><span>autogen</span></div>
+      </div>
+
+      <div class="card pillar p3 fragment">
+        <div class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg>
+        </div>
+        <h3>Data</h3>
+        <p>Grounding is the new schema. Vectors, graph, and full-text — unified across Cosmos DB &amp; AI Search.</p>
+        <div class="tags"><span>vector</span><span>graph</span><span>rag</span></div>
+      </div>
+
+      <div class="card pillar p4 fragment">
+        <div class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 7l3-3 4 4-3 3M10 17l-3 3-4-4 3-3M7 7l10 10"/></svg>
+        </div>
+        <h3>Tools</h3>
+        <p>MCP everywhere. APIs become capabilities, capabilities compose into workflows.</p>
+        <div class="tags"><span>mcp</span><span>functions</span><span>apim</span></div>
+      </div>
+
+      <div class="card pillar p5 fragment">
+        <div class="ic">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6l9-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h3>Trust</h3>
+        <p>Evals, content safety, Purview — woven into the platform, not bolted on later.</p>
+        <div class="tags"><span>eval</span><span>safety</span><span>purview</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 7 · PATTERNS ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">Patterns that ship</div>
+        <h2 class="fragment">Three <span class="grad">reference patterns</span>.</h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>07 / 10</div>
+    </div>
+
+    <div class="grid cols-3">
+      <!-- Pattern 1 -->
+      <div class="card pattern fragment">
+        <div class="head">
+          <div class="badge">01</div>
+          <h3>Grounded RAG</h3>
+        </div>
+        <div class="diag">
+          <svg viewBox="0 0 320 100">
+            <rect x="10"  y="40" width="70" height="30"/>
+            <text x="45" y="60" text-anchor="middle">Query</text>
+            <rect x="125" y="40" width="70" height="30"/>
+            <text x="160" y="60" text-anchor="middle">Retrieve</text>
+            <rect x="240" y="40" width="70" height="30"/>
+            <text x="275" y="60" text-anchor="middle">Answer</text>
+            <path class="ln" d="M80 55 L125 55"/>
+            <path class="ln" d="M195 55 L240 55"/>
+            <path class="ln" d="M160 40 C 160 10, 240 10, 275 40"/>
+          </svg>
+        </div>
+        <div class="desc">Hybrid (vector + BM25) retrieval over AI Search, citations baked in, drift-guarded by evals.</div>
+        <div class="row"><span class="chip">azure ai search</span><span class="chip">openai</span></div>
+      </div>
+
+      <!-- Pattern 2 -->
+      <div class="card pattern fragment">
+        <div class="head">
+          <div class="badge">02</div>
+          <h3>Multi-Agent Plan</h3>
+        </div>
+        <div class="diag">
+          <svg viewBox="0 0 320 100">
+            <rect x="10"  y="35" width="80" height="30"/>
+            <text x="50" y="55" text-anchor="middle">Planner</text>
+            <rect x="130" y="5"  width="80" height="30"/>
+            <text x="170" y="25" text-anchor="middle">Worker A</text>
+            <rect x="130" y="65" width="80" height="30"/>
+            <text x="170" y="85" text-anchor="middle">Worker B</text>
+            <rect x="240" y="35" width="70" height="30"/>
+            <text x="275" y="55" text-anchor="middle">Critic</text>
+            <path class="ln" d="M90 50 C 110 50, 110 20, 130 20"/>
+            <path class="ln" d="M90 50 C 110 50, 110 80, 130 80"/>
+            <path class="ln" d="M210 20 C 230 20, 230 50, 240 50"/>
+            <path class="ln" d="M210 80 C 230 80, 230 50, 240 50"/>
+          </svg>
+        </div>
+        <div class="desc">Planner decomposes intent, workers run in parallel under budget, critic verifies before commit.</div>
+        <div class="row"><span class="chip">agent svc</span><span class="chip">autogen</span></div>
+      </div>
+
+      <!-- Pattern 3 -->
+      <div class="card pattern fragment">
+        <div class="head">
+          <div class="badge">03</div>
+          <h3>Tool Fabric (MCP)</h3>
+        </div>
+        <div class="diag">
+          <svg viewBox="0 0 320 100">
+            <rect x="125" y="35" width="70" height="30"/>
+            <text x="160" y="55" text-anchor="middle">Agent</text>
+            <rect x="10"  y="10" width="70" height="22"/>
+            <text x="45"  y="25" text-anchor="middle">CRM</text>
+            <rect x="10"  y="70" width="70" height="22"/>
+            <text x="45"  y="85" text-anchor="middle">Files</text>
+            <rect x="240" y="10" width="70" height="22"/>
+            <text x="275" y="25" text-anchor="middle">DB</text>
+            <rect x="240" y="70" width="70" height="22"/>
+            <text x="275" y="85" text-anchor="middle">Web</text>
+            <path class="ln" d="M80 21 C 100 21, 110 40, 125 50"/>
+            <path class="ln" d="M80 81 C 100 81, 110 60, 125 50"/>
+            <path class="ln" d="M195 50 C 220 50, 220 21, 240 21"/>
+            <path class="ln" d="M195 50 C 220 50, 220 81, 240 81"/>
+          </svg>
+        </div>
+        <div class="desc">Every API becomes an MCP tool with auth, schema, observability — agents call them like functions.</div>
+        <div class="row"><span class="chip">mcp</span><span class="chip">apim</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 8 · TIMELINE ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">The adoption ladder</div>
+        <h2 class="fragment">Crawl. Walk. Run. <span class="grad">Fly.</span></h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>08 / 10</div>
+    </div>
+
+    <div class="timeline">
+      <div class="tstep fragment">
+        <div class="node">1</div>
+        <div class="card">
+          <div class="when">Q1 · Crawl</div>
+          <h3>Spike &amp; learn</h3>
+          <p>Foundry playground, 1–2 RAG prototypes, internal demo, evals 101.</p>
+          <div class="mbar" style="--w:25%; margin-top:14px;"><i></i></div>
+        </div>
+      </div>
+
+      <div class="tstep fragment">
+        <div class="node">2</div>
+        <div class="card">
+          <div class="when">Q2 · Walk</div>
+          <h3>First production agent</h3>
+          <p>Single domain, owned by one team. APIM AI Gateway, content safety, golden eval set.</p>
+          <div class="mbar" style="--w:50%; margin-top:14px;"><i></i></div>
+        </div>
+      </div>
+
+      <div class="tstep fragment">
+        <div class="node">3</div>
+        <div class="card">
+          <div class="when">Q3 · Run</div>
+          <h3>Agent fleet</h3>
+          <p>Multi-agent flows, MCP tool catalog, FinOps for tokens, RBAC + Purview integration.</p>
+          <div class="mbar" style="--w:75%; margin-top:14px;"><i></i></div>
+        </div>
+      </div>
+
+      <div class="tstep fragment">
+        <div class="node">4</div>
+        <div class="card">
+          <div class="when">Q4 · Fly</div>
+          <h3>AI-native platform</h3>
+          <p>Internal agent marketplace, self-service evals, cost &amp; safety as platform primitives.</p>
+          <div class="mbar" style="--w:96%; margin-top:14px;"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 9 · PITFALLS ================= -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="kicker fragment">Where teams stumble</div>
+        <h2 class="fragment">Top <span class="grad">pitfalls</span> we see in the field.</h2>
+      </div>
+      <div class="eyebrow fragment"><span class="dot"></span>09 / 10</div>
+    </div>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Anti-pattern</th>
+          <th>Risk</th>
+          <th class="freq">How often we see it</th>
+          <th>Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="fragment">
+          <td class="mono">01</td>
+          <td><strong>No evals</strong><small>Vibes-based shipping</small></td>
+          <td><span class="chip bad">High</span></td>
+          <td class="freq"><div class="mbar" style="--w:88%;"><i></i></div></td>
+          <td><small>Golden set + automated regression on every PR</small></td>
+        </tr>
+        <tr class="fragment">
+          <td class="mono">02</td>
+          <td><strong>Direct-to-model calls</strong><small>No gateway, no quota, no cache</small></td>
+          <td><span class="chip bad">High</span></td>
+          <td class="freq"><div class="mbar" style="--w:74%;"><i></i></div></td>
+          <td><small>APIM AI Gateway + semantic cache + per-tenant quotas</small></td>
+        </tr>
+        <tr class="fragment">
+          <td class="mono">03</td>
+          <td><strong>Stuffed prompts</strong><small>10k-token system prompts</small></td>
+          <td><span class="chip warn">Med</span></td>
+          <td class="freq"><div class="mbar" style="--w:66%;"><i></i></div></td>
+          <td><small>Promptflow + retrieval + structured tool schemas</small></td>
+        </tr>
+        <tr class="fragment">
+          <td class="mono">04</td>
+          <td><strong>Tool sprawl</strong><small>Every team rebuilds connectors</small></td>
+          <td><span class="chip warn">Med</span></td>
+          <td class="freq"><div class="mbar" style="--w:58%;"><i></i></div></td>
+          <td><small>Central MCP catalog with versioning &amp; ownership</small></td>
+        </tr>
+        <tr class="fragment">
+          <td class="mono">05</td>
+          <td><strong>Cost surprises</strong><small>No token-level FinOps</small></td>
+          <td><span class="chip warn">Med</span></td>
+          <td class="freq"><div class="mbar" style="--w:52%;"><i></i></div></td>
+          <td><small>App Insights + cost-per-task dashboards from day one</small></td>
+        </tr>
+        <tr class="fragment">
+          <td class="mono">06</td>
+          <td><strong>Shadow agents</strong><small>Built outside platform standards</small></td>
+          <td><span class="chip">Low</span></td>
+          <td class="freq"><div class="mbar" style="--w:34%;"><i></i></div></td>
+          <td><small>Paved-road templates + internal agent marketplace</small></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= SLIDE 10 · CLOSING ================= -->
+  <section data-background-color="#04060f">
+    <div class="closing">
+      <div class="halo"></div>
+
+      <div class="eyebrow fragment"><span class="dot"></span>The takeaway</div>
+
+      <h1 class="fragment"><span class="grad">Build for the agent.</span></h1>
+
+      <p class="tag fragment">The next decade of Azure apps won't be screens you click — they'll be conversations with software that <i>does</i>. Architect for it now.</p>
+
+      <div class="row fragment" style="gap:12px; justify-content:center;">
+        <span class="chip">aka.ms/ai-native</span>
+        <span class="chip">aka.ms/foundry</span>
+        <span class="chip">aka.ms/agent-service</span>
+      </div>
+
+      <button class="cta fragment" onclick="document.documentElement.requestFullscreen?.()">
+        Go fullscreen
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+
+      <div class="fragment" style="margin-top:30px; color:var(--ink-mute); font-size:.78rem; letter-spacing:.2em; text-transform:uppercase;">
+        Thank you · Ali Farahnak · Microsoft Architect Office
+      </div>
+    </div>
+  </section>
+
+  </div>
+</div>
+
+<!-- =====================================================================
+     SCRIPTS · Reveal + Chart.js + behaviors
+     ===================================================================== -->
+<script src="https://unpkg.com/reveal.js/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+/* ---- Particles ------------------------------------------------ */
+(function spawnParticles(){
+  const layer = document.getElementById('particles');
+  const N = 55;
+  for(let i=0;i<N;i++){
+    const d = document.createElement('div');
+    d.className = 'p';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.top  = Math.random()*100 + 'vh';
+    d.style.animationDuration = (2.5 + Math.random()*5) + 's';
+    d.style.animationDelay    = (-Math.random()*5) + 's';
+    d.style.opacity = (0.25 + Math.random()*0.6).toString();
+    if(Math.random() > .85){
+      d.style.background = '#50e6ff';
+      d.style.boxShadow = '0 0 12px #50e6ff';
+    } else if(Math.random() > .7){
+      d.style.background = '#ff6b9d';
+      d.style.boxShadow = '0 0 10px #ff6b9d';
+    }
+    layer.appendChild(d);
+  }
+})();
+
+/* ---- Reveal --------------------------------------------------- */
+Reveal.initialize({
+  hash: true,
+  transition: 'fade',
+  backgroundTransition: 'fade',
+  controls: true,
+  controlsLayout: 'edges',
+  progress: true,
+  center: true,
+  width: '100%',
+  height: '100%',
+  margin: 0,
+  minScale: 1,
+  maxScale: 1,
+  keyboard: {
+    38: null,
+    40: null,
+  },
+});
+
+/* ---- Custom up/down = fullscreen ----------------------------- */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    document.documentElement.requestFullscreen?.();
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    document.exitFullscreen?.();
+  }
+});
+
+/* ---- Chart.js — economics chart on slide 5 ------------------- */
+let econChart = null;
+function buildEconChart(){
+  const el = document.getElementById('econChart');
+  if(!el || econChart) return;
+  const ctx = el.getContext('2d');
+
+  const months = ['Q1·24','Q2·24','Q3·24','Q4·24','Q1·25','Q2·25','Q3·25','Q4·25','Q1·26','Q2·26'];
+
+  Chart.defaults.color = '#9aa6cf';
+  Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+
+  econChart = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: months,
+      datasets:[
+        {
+          type:'bar',
+          label:'Inference tokens (T/month)',
+          data:[14, 18, 24, 33, 45, 58, 74, 92, 112, 132],
+          backgroundColor:(c)=>{
+            const g = c.chart.ctx.createLinearGradient(0,0,0,300);
+            g.addColorStop(0,'rgba(80,230,255,.85)');
+            g.addColorStop(1,'rgba(0,120,212,.15)');
+            return g;
+          },
+          borderRadius:8,
+          borderSkipped:false,
+          yAxisID:'y',
+          order:2,
+        },
+        {
+          type:'line',
+          label:'Cost per 1M tokens ($)',
+          data:[12.5, 10.2, 8.4, 6.1, 4.8, 3.6, 2.7, 2.1, 1.9, 1.75],
+          borderColor:'#ff6b9d',
+          backgroundColor:'rgba(255,107,157,.12)',
+          borderWidth:3,
+          tension:.4,
+          pointBackgroundColor:'#ff6b9d',
+          pointBorderColor:'#04060f',
+          pointBorderWidth:2,
+          pointRadius:4,
+          pointHoverRadius:7,
+          yAxisID:'y1',
+          fill:false,
+          order:1,
+        },
+        {
+          type:'line',
+          label:'Tool calls per session',
+          data:[1.2, 1.5, 1.9, 2.4, 3.1, 3.8, 4.6, 5.4, 6.2, 7.3],
+          borderColor:'#7fba00',
+          backgroundColor:'rgba(127,186,0,.10)',
+          borderWidth:2.5,
+          borderDash:[6,4],
+          tension:.4,
+          pointBackgroundColor:'#7fba00',
+          pointRadius:3,
+          pointHoverRadius:6,
+          yAxisID:'y2',
+          fill:false,
+          order:0,
+        }
+      ]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      interaction:{intersect:false, mode:'index'},
+      plugins:{
+        legend:{
+          display:true,
+          position:'top',
+          align:'end',
+          labels:{
+            usePointStyle:true,
+            boxWidth:8,
+            padding:18,
+            color:'#9aa6cf',
+            font:{size:11, weight:'500'},
+          },
+        },
+        tooltip:{
+          backgroundColor:'rgba(10,17,38,.95)',
+          borderColor:'rgba(80,230,255,.25)',
+          borderWidth:1,
+          titleColor:'#eef2ff',
+          bodyColor:'#9aa6cf',
+          padding:12,
+          cornerRadius:10,
+          displayColors:true,
+        },
+      },
+      scales:{
+        x:{
+          grid:{color:'rgba(255,255,255,.04)'},
+          ticks:{color:'#6a749e', font:{size:11}},
+        },
+        y:{
+          position:'left',
+          grid:{color:'rgba(255,255,255,.05)'},
+          ticks:{color:'#6a749e', font:{size:11}, callback:v=>v+'T'},
+          title:{display:true, text:'Tokens (trillions/mo)', color:'#9aa6cf', font:{size:11}},
+        },
+        y1:{
+          position:'right',
+          grid:{display:false},
+          ticks:{color:'#6a749e', font:{size:11}, callback:v=>'$'+v},
+          title:{display:true, text:'Cost / 1M tokens', color:'#9aa6cf', font:{size:11}},
+        },
+        y2:{display:false},
+      },
+      animation:{
+        duration:1400,
+        easing:'easeOutQuart',
+      }
+    }
+  });
+}
+
+/* Build chart when slide 5 is reached */
+Reveal.on('slidechanged', (e) => {
+  const idx = Reveal.getIndices().h;
+  if(idx === 4) buildEconChart();
+});
+
+/* Force initial build on direct hash load */
+if(Reveal.getIndices().h === 4){ buildEconChart(); }
+</script>
+</body>
+</html>
